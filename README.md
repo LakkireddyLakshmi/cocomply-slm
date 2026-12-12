@@ -28,10 +28,10 @@ LLM-generated answers, teacher model or judge model are used.
   locally; its quality regressed substantially and it should not be deployed. The
   GGUF Docker image builds and the serving module imports, but GGUF quantization
   remains blocked by Windows Application Control. A full-precision Transformers
-  container also starts. A smoke test exposed weak matching on a broad question;
-  the API now returns a deterministic refusal when no relevant source is found.
-  This verifies the refusal path, not factual answer quality. See [REPORT.md](REPORT.md)
-  for measurements and limitations.
+  container also starts. Broad questions with weak search terms now get a refusal;
+  one specific Data Marketplace question returned a relevant answer and sources.
+  These are smoke tests, not proof of reliable factual answers. See
+  [REPORT.md](REPORT.md) for measurements and limitations.
 
 The public weights and tokenizer must be downloaded once for training. This is a
 download of open-weight files, not a hosted inference or training API. For a fully

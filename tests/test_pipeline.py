@@ -98,14 +98,18 @@ class ServeTests(unittest.TestCase):
         self.assertEqual(result["answer"], "A locally generated answer.")
         self.assertEqual(result["sources"][0]["url"], "https://example.org/governance")
 
-    def test_refuses_when_query_has_no_relevant_documentation(self):
-        result = serve.chat(serve.ChatRequest(question="What does CoComply do?"))
-
-        self.assertEqual(
-            result["answer"],
-            "I don't have enough relevant CoComply documentation to answer that.",
-        )
-        self.assertEqual(result["sources"], [])
+    def test_refuses_broad_questions_with_too_few_meaningful_terms(self):
+        for question in (
+            "What does CoComply do?",
+            "Which industries does CoComply support?",
+        ):
+            with self.subTest(question=question):
+                result = serve.chat(serve.ChatRequest(question=question))
+                self.assertEqual(
+                    result["answer"],
+                    "I don't have enough relevant CoComply documentation to answer that.",
+                )
+                self.assertEqual(result["sources"], [])
 
     def test_gguf_backend_returns_answer_and_matching_source(self):
         serve.app.state.backend = "gguf"

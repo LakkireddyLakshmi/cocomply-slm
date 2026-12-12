@@ -2,6 +2,7 @@ __pycache__/
 .build/
 .venv/
 *.py[cod]
+*.egg-info/
 data/raw/
 data/processed/
 models/

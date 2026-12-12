@@ -20,13 +20,17 @@ WEB_FILE = Path(os.environ.get("COCOMPLY_WEB", str(BASE_DIR / "web" / "index.htm
 MODEL_PATH = Path(os.environ.get("COCOMPLY_MODEL", "models/cocomply-q4_k_m.gguf"))
 CORPUS_PATH = Path(os.environ.get("COCOMPLY_CORPUS", "data/processed/corpus.jsonl"))
 MODEL_BACKEND = os.environ.get("COCOMPLY_BACKEND", "auto").casefold()
+NO_RELEVANT_SOURCE_ANSWER = (
+    "I don't have enough relevant CoComply documentation to answer that."
+)
 
 
 def terms(text: str) -> list[str]:
     ignored = {
         "a", "an", "and", "are", "can", "do", "does", "for", "from", "how", "in",
-        "is", "it", "of", "on", "or", "the", "this", "to", "what", "when",
-        "where", "which", "who", "why", "with", "you", "your", "cocomply",
+        "is", "it", "of", "on", "or", "support", "the", "this", "to", "what",
+        "when", "where", "which", "who", "why", "with", "you", "your",
+        "cocomply",
     }
     return [word for word in re.findall(r"[a-z0-9]{2,}", text.casefold()) if word not in ignored]
 
@@ -107,6 +111,8 @@ def chat(request: ChatRequest):
     if not question:
         raise HTTPException(status_code=422, detail="Question must not be blank")
     tokens = terms(question)
+    if len(set(tokens)) < 2:
+        return {"answer": NO_RELEVANT_SOURCE_ANSWER, "sources": []}
     scores = app.state.index.get_scores(tokens)
     order = sorted(range(len(scores)), key=lambda idx: scores[idx], reverse=True)
     matches = [
@@ -118,7 +124,7 @@ def chat(request: ChatRequest):
     context = "\n\n".join(item["text"] for item in matches)
     if not context:
         return {
-            "answer": "I don't have enough relevant CoComply documentation to answer that.",
+            "answer": NO_RELEVANT_SOURCE_ANSWER,
             "sources": [],
         }
     prompt = format_prompt(question, context)

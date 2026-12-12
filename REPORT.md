@@ -4,7 +4,8 @@
 
 The prototype is a local pipeline for public CoComply product/support documentation.
 It includes a robots-aware crawler, deterministic SFT and preference data generation,
-LoRA SFT, DPO, GGUF quantization, local BM25 retrieval and a self-hosted chat API.
+LoRA SFT, DPO, a GGUF quantization script, local BM25 retrieval and a self-hosted
+chat API.
 No hosted model inference, synthetic-data API, embedding API or LLM-as-judge is used.
 The model download is the only external model artifact; inference and both training
 stages run on the operator's machine.
@@ -23,9 +24,11 @@ the available `llama-quantize.exe`, so GGUF quantization remains incomplete. A
 separate 1,798,341,895-byte CPU Transformers image also built; its health endpoint
 and local-model chat endpoint responded successfully. An initial broad-question
 smoke test retrieved weak context and generated an unsupported answer. The retrieval
-stopword list and no-match path were corrected; after rebuilding, the same question
-returned a deterministic refusal with no sources. This validates that refusal path,
-not factual answer quality. A PyTorch dynamic INT8 alternative was also quantized,
+stopword list, minimum query-term check and no-match path were corrected. After
+rebuilding, the broad question returned a deterministic refusal with no sources. A
+specific Data Marketplace question returned a relevant summary and source links,
+although one returned source was weakly related. These are smoke tests, not proof
+of reliable factual answers. A PyTorch dynamic INT8 alternative was also quantized,
 evaluated and served locally; its quality regressed severely and it is not suitable
 for deployment. Results below are held-out lexical measurements, not
 production-quality or expert compliance evaluation.
@@ -137,11 +140,12 @@ validation. Windows Application Control blocked the locally built quantizer; an
 administrator must approve that specific executable before quantization can
 proceed. The full-precision Transformers container is a serving alternative, not a
 quantized result. Its initial broad-query failure was corrected with a deterministic
-no-source refusal, and the same-query smoke test now returns that refusal; weak or
-misleading retrieval and factual generation still need broader evaluation. The
-tested dynamic INT8 API is deprecated upstream and showed unacceptable quality, so
-it is only a reproducible failure case. DPO's small deterministic pairs are a proof
-of pipeline, not a robust preference dataset. With more compute/time, review larger
-curated preference data, add repeated seeds and confidence intervals, and run a
-larger expert-rated evaluation. The system is documentation assistance, not
-regulatory, legal, or customer-specific advice.
+no-source refusal. A specific product question returned a relevant summary, but
+only one factual API smoke test was successful; weak or misleading retrieval and
+factual generation still need broader evaluation. The tested dynamic INT8 API is
+deprecated upstream and showed unacceptable quality, so it is only a reproducible
+failure case. DPO's small deterministic pairs are a proof of pipeline, not a robust
+preference dataset. With more compute/time, review larger curated preference data,
+add repeated seeds and confidence intervals, and run a larger expert-rated
+evaluation. The system is documentation assistance, not regulatory, legal, or
+customer-specific advice.
