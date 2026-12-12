@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoComply Local Assistant</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #182b49; background: #f4f7fb; }
+    body { max-width: 760px; margin: 4rem auto; padding: 0 1rem; }
+    main { background: white; border: 1px solid #dfe6ef; border-radius: 14px; padding: 1.5rem; }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    p { color: #58677b; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 100px; padding: .8rem; border: 1px solid #bbc8d8; border-radius: 8px; font: inherit; }
+    button { margin-top: .75rem; padding: .65rem 1rem; border: 0; border-radius: 7px; color: white; background: #1769aa; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #answer { white-space: pre-wrap; margin-top: 1rem; }
+    #sources a { display: block; overflow-wrap: anywhere; margin: .3rem 0; color: #1769aa; }
+    #status { color: #9b2c2c; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CoComply Local Assistant</h1>
+    <p>Answers use only the locally stored public CoComply documentation. This is not regulatory or legal advice.</p>
+    <form id="form">
+      <label for="question">Question</label>
+      <textarea id="question" maxlength="2000" required placeholder="Ask about CoComply's public documentation"></textarea>
+      <button id="submit" type="submit">Ask locally</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section aria-live="polite">
+      <h2>Answer</h2>
+      <div id="answer"></div>
+      <h3>Sources</h3>
+      <div id="sources"></div>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector("#form");
+    const button = document.querySelector("#submit");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      document.querySelector("#status").textContent = "Generating on this machine…";
+      document.querySelector("#answer").textContent = "";
+      document.querySelector("#sources").replaceChildren();
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: document.querySelector("#question").value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Request failed");
+        document.querySelector("#answer").textContent = result.answer;
+        for (const source of result.sources) {
+          const link = document.createElement("a");
+          link.href = source.url;
+          link.textContent = source.title || source.url;
+          link.rel = "noreferrer";
+          document.querySelector("#sources").append(link);
+        }
+        document.querySelector("#status").textContent = "";
+      } catch (error) {
+        document.querySelector("#status").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

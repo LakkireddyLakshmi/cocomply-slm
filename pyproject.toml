@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cocomply-slm"
+version = "0.1.0"
+description = "Self-hosted, source-grounded CoComply SLM pipeline"
+requires-python = ">=3.10"
+dependencies = [
+  "beautifulsoup4>=4.12,<5",
+  "requests>=2.32,<3",
+]
+
+[project.scripts]
+cocomply-crawl = "cocomply_slm.crawl:main"
+cocomply-prepare = "cocomply_slm.prepare:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

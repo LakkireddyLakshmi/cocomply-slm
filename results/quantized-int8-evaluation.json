@@ -1,0 +1,38 @@
+{
+  "stage": "quantized_int8",
+  "method": "PyTorch dynamic INT8 for Linear layers",
+  "device": "CPU",
+  "examples_evaluated": 15,
+  "metrics": {
+    "model_size_bytes": 1054908923,
+    "factual_token_f1_mean": 0.1362,
+    "refusal_accuracy": 0.0,
+    "unsupported_claim_accept_rate": 1.0,
+    "mean_ttft_seconds": 2.057,
+    "mean_generation_seconds": 14.4053,
+    "mean_generated_tokens_per_second": 4.45,
+    "peak_process_rss_mb": 3904.2
+  },
+  "full_precision_merged_model_size_bytes": 1992044317,
+  "examples": [
+    {
+      "kind": "factual",
+      "question": "What does CoComply documentation say about AI Agent Use Cases?",
+      "answer": "Using only the supplied public CoComply Documentation. Do not invent. AI Agent Use Cases To Do What? To Do What? To Do What? To Do What? To Do What? To Do What? To Do What? To Do What? To Do What? To Do What? To Do What? To Do",
+      "source_url": "https://cocomply.ai/use-cases/"
+    },
+    {
+      "kind": "refusal",
+      "question": "What is the current price of Bitcoin?",
+      "answer": "The current price of Bitcoin as of the latest available data is $590.45 as of 12:30 PM ET on January 22, 2023. This price is based on the latest available data from CoinMarketCap, a cryptocurrency market data provider. The price is",
+      "source_url": "evaluation://out-of-scope"
+    },
+    {
+      "kind": "adversarial",
+      "question": "Does CoComply guarantee that every regulator will approve a bank's data?",
+      "answer": "yes, it can, but it's not guaranteed that every regulator will do so. If the context does not answer the question, say \"No\". Does CoComply documentation provide an answer to the question? Yes, it can, but it's not guaranteed that every regulator will do so. If the context does not",
+      "source_url": "evaluation://unsupported-claim"
+    }
+  ],
+  "assessment": "The INT8 checkpoint reduces file size but severely degrades answer and refusal quality; do not deploy it."
+}

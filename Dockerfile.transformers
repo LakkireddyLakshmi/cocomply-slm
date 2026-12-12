@@ -1,0 +1,19 @@
+FROM python:3.11-slim
+
+ENV COCOMPLY_MODEL=/models/merged-dpo-full \
+    COCOMPLY_BACKEND=transformers \
+    COCOMPLY_CORPUS=/data/corpus.jsonl \
+    COCOMPLY_WEB=/app/web/index.html \
+    COCOMPLY_THREADS=4 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+COPY pyproject.toml requirements-transformers-serving.txt ./
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+COPY src ./src
+COPY web ./web
+RUN pip install --no-cache-dir . \
+    && pip install --no-cache-dir -r requirements-transformers-serving.txt
+
+EXPOSE 8000
+CMD ["uvicorn", "cocomply_slm.serve:app", "--host", "0.0.0.0", "--port", "8000"]
